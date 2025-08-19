@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Escena AR Interactiva - Dragón, Robot y Torre</title>
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar-nft.js"></script>
+  <script src="https://unpkg.com/aframe-particle-system-component/dist/aframe-particle-system-component.min.js"></script>
+  <style> body { margin: 0; overflow: hidden; } </style>
+</head>
+<body>
+  <a-scene embedded arjs="trackingMethod: best; sourceType: webcam;" vr-mode-ui="enabled: false">
+
+    <!-- Música de fondo -->
+    <a-entity sound="src: url(https://cdn.pixabay.com/download/audio/2024/01/03/audio_example.mp3); autoplay: true; loop: true; volume: 0.3"></a-entity>
+
+    <a-marker preset="hiro" id="markerHiro">
+
+      <!-- Dragón -->
+      <a-entity id="dragon"
+        position="0 0 0"
+        scale="1 1 1"
+        gltf-model="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models@master/2.0/DragonAttenuation/glTF-Binary/DragonAttenuation.glb"
+        animation="property: rotation; to: 0 360 0; dur: 5000; loop: true"
+        animation__float="property: position; dir: alternate; dur: 2000; loop: true; to: 0 0.3 0"
+        sound="src: url(https://cdn.pixabay.com/download/audio/2022/03/15/audio_d8cd6c68ce.mp3); autoplay: true; loop: true">
+
+        <!-- Fuego -->
+        <a-entity id="fuego" particle-system="preset: dust; color: #ff6600, #ff0000; particleCount: 200; size: 2" position="0 1 0"></a-entity>
+      </a-entity>
+
+      <!-- Robot -->
+      <a-entity id="robot"
+        position="0.9 0 0"
+        scale="0.45 0.45 0.45"
+        gltf-model="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models@master/2.0/RobotExpressive/glTF-Binary/RobotExpressive.glb"
+        animation="property: scale; dir: alternate; dur: 2500; loop: true; to: 0.5 0.5 0.5"
+        sound="src: url(https://cdn.pixabay.com/download/audio/2023/03/27/audio_7f5b566c11.mp3); autoplay: true; loop: true">
+      </a-entity>
+
+      <!-- Torre -->
+      <a-entity id="torre"
+        position="-0.9 0 0"
+        scale="0.65 0.65 0.65"
+        gltf-model="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models@master/2.0/Tower/glTF-Binary/Tower.glb"
+        animation="property: rotation; to: 0 360 0; dur: 7000; loop: true"
+        sound="src: url(https://cdn.pixabay.com/download/audio/2023/05/15/audio_5062dc282e.mp3); autoplay: true; loop: true">
+      </a-entity>
+
+      <!-- Luces para la torre -->
+      <a-entity id="luzTorre" light="type: point; intensity: 0; distance: 3; color: #ffffff" position="-0.9 1 0"></a-entity>
+
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <script>
+    
+    // Interacción dragón
+    document.querySelector('#dragon').addEventListener('click', function () {
+      let sonidoRugido = new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_d8cd6c68ce.mp3');
+      sonidoRugido.play();
+      this.setAttribute('scale', '1.3 1.3 1.3');
+      setTimeout(() => this.setAttribute('scale', '1 1 1'), 1000);
+    });
+
+    // Interacción robot
+    document.querySelector('#robot').addEventListener('click', function () {
+      this.setAttribute('animation__baile', 'property: rotation; to: 0 720 0; dur: 2000; loop: false');
+      this.setAttribute('scale', '0.6 0.6 0.6');
+      setTimeout(() => this.setAttribute('scale', '0.45 0.45 0.45'), 2000);
+    });
+
+    // Luces torre al detectar marcador
+    let marker = document.querySelector('#markerHiro');
+    marker.addEventListener('markerFound', function () {
+      document.querySelector('#luzTorre').setAttribute('light', 'type: point; intensity: 1.5; distance: 4; color: #00ffff');
+    });
+    marker.addEventListener('markerLost', function () {
+      document.querySelector('#luzTorre').setAttribute('light', 'type: point; intensity: 0; distance: 3; color: #ffffff');
+    });
+  </script>
+</body>
+</html>
